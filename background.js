@@ -9,19 +9,19 @@
     keyBindings: [
       {
         action: "slower",
-        code: "KeyJ",
-        displayKey: "j",
-        key: 74,
-        keyCode: 74,
+        code: "KeyS",
+        displayKey: "s",
+        key: 83,
+        keyCode: 83,
         predefined: true,
         value: 0.1
       },
       {
         action: "faster",
-        code: "KeyK",
-        displayKey: "k",
-        key: 75,
-        keyCode: 75,
+        code: "KeyD",
+        displayKey: "d",
+        key: 68,
+        keyCode: 68,
         predefined: true,
         value: 0.1
       },
@@ -439,6 +439,23 @@
       console.error("[VSC] Key binding migration failed:", error);
     }
   }
+  // Only repair the exact conflicting shortcuts shipped in revision 1.
+  async function repairRevisionOneBindings() {
+    const { keyBindings } = await chrome.storage.sync.get("keyBindings");
+    const defaults = initial_settings_default.keyBindings;
+    if (!Array.isArray(keyBindings) || keyBindings.length !== defaults.length) return;
+    const oldCodes = { slower: "KeyJ", faster: "KeyK" };
+    const matches = defaults.every((preset, i) => {
+      const saved = keyBindings[i];
+      const oldCode = oldCodes[preset.action] ?? preset.code;
+      const oldKey = oldCode.charCodeAt(3);
+      return saved?.predefined === true && saved.action === preset.action &&
+        saved.code === oldCode && saved.keyCode === oldKey && saved.key === oldKey &&
+        saved.displayKey === oldCode.slice(3).toLowerCase() &&
+        saved.value === preset.value && !saved.modifiers;
+    });
+    if (matches) await chrome.storage.sync.set({ keyBindings: defaults });
+  }
   chrome.storage.onChanged.addListener((changes, namespace) => {
     if (namespace === "sync" && changes.enabled) {
       updateIcon(changes.enabled.newValue !== false);
@@ -454,6 +471,7 @@
     }
     await migrateConfig();
     await migrateKeyBindingsV2();
+    await repairRevisionOneBindings();
     await initializeIcon();
   });
   chrome.runtime.onStartup.addListener(async () => {

@@ -309,7 +309,7 @@
     readKeyBindings(defaultKeyBindings()).map(Object.freeze)
   );
   var PREFERENCES = Object.freeze({
-    rememberSpeed: preference(false, readBoolean),
+    rememberSpeed: preference(true, readBoolean),
     exclusiveKeys: preference(false, readBoolean),
     audioBoolean: preference(true, readBoolean),
     // show controllers on audio elements

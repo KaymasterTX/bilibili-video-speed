@@ -311,7 +311,7 @@
     readKeyBindings(defaultKeyBindings()).map(Object.freeze)
   );
   var PREFERENCES = Object.freeze({
-    rememberSpeed: preference(false, readBoolean),
+    rememberSpeed: preference(true, readBoolean),
     exclusiveKeys: preference(false, readBoolean),
     audioBoolean: preference(true, readBoolean),
     // show controllers on audio elements
@@ -1979,10 +1979,10 @@ body:has(> #player-controls) > vsc-controller {
     updateCSSHighlight();
     validateControllerCSS(cssTextarea.value);
     document.getElementById("about").addEventListener("click", () => {
-      window.open("https://github.com/igrigorik/videospeed");
+      window.open("https://github.com/KaymasterTX/bilibili-video-speed", "_blank", "noopener,noreferrer");
     });
     document.getElementById("feedback").addEventListener("click", () => {
-      window.open("https://github.com/igrigorik/videospeed/issues");
+      window.open("https://github.com/KaymasterTX/bilibili-video-speed/issues", "_blank", "noopener,noreferrer");
     });
     function eventCaller(event, className, funcName) {
       if (!event.target.classList.contains(className)) {
